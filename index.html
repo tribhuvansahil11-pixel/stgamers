@@ -49,6 +49,7 @@ textarea{min-height:160px;font-family:monospace;font-size:12px}
 <script>
 const firebaseConfig={apiKey:"AIzaSyA0uzKRy6vhFWfuLiNtd_s4jtUeVSmgLRU",authDomain:"stgamers-14d42.firebaseapp.com",projectId:"stgamers-14d42",appId:"1:898353698393:web:5f74c3b96999cd60224348"};
 const ADMIN_EMAIL="tribhuvansahil11@gmail.com";
+  window.addEventListener('message',e=>{const f=document.querySelector('#ov iframe');if(!f||e.source!==f.contentWindow)return;const d=e.data||{};if(d.st==='save')localStorage.setItem('stg_memory',String(d.level));if(d.st==='load')e.source.postMessage({st:'loaded',level:+localStorage.getItem('stg_memory')||1},'*')});
 
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
