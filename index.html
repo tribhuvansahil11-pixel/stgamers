@@ -43,7 +43,17 @@ const firebaseConfig={apiKey:"AIzaSyA0uzKRy6vhFWfuLiNtd_s4jtUeVSmgLRU",authDomai
 // ====== 2) APNA GMAIL (ADMIN) YAHA LIKHO ======
 const ADMIN_EMAIL="tribhuvansahil11@gmail.com";
 // =====================================================
-
+playView=function(){
+  const g=[BUILTIN,...games][cur];if(!g)return go('home');
+  const old=document.getElementById('ov');if(old)old.remove();
+  const o=document.createElement('div');o.id='ov';
+  o.style.cssText='position:fixed;inset:0;z-index:99;background:#000';
+  o.innerHTML='<iframe allow="fullscreen;autoplay;gyroscope;accelerometer" sandbox="allow-scripts" style="width:100%;height:100%;border:0"></iframe><button id="ovx" style="position:absolute;top:10px;right:10px;z-index:100;opacity:.7;padding:6px 14px;font-size:14px">✕</button>';
+  document.body.appendChild(o);
+  o.querySelector('iframe').srcdoc=g.code;
+  o.querySelector('#ovx').onclick=()=>{o.remove();try{document.exitFullscreen()}catch(e){};go('home')};
+  try{document.documentElement.requestFullscreen()}catch(e){}
+};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 const BUILTIN={id:'b',title:'Tap Rush',desc:'Tap as fast as you can in 10 seconds!',by:'STGamers',code:`<body style="margin:0;background:#0b0b1a;color:#fff;font-family:sans-serif;text-align:center;padding-top:60px"><h2 id=t>Tap the circle!</h2><div id=s style="font-size:48px">0</div><div id=b style="width:130px;height:130px;border-radius:50%;background:#00f0ff;margin:30px auto;box-shadow:0 0 30px #00f0ff"></div><script>let n=0,on=0,tl=10;b.onclick=b.ontouchstart=e=>{e.preventDefault&&e.preventDefault();if(!on){on=1;n=0;tl=10;let i=setInterval(()=>{t.textContent='Time: '+(--tl);if(tl<=0){clearInterval(i);on=0;t.textContent='Done! Tap to retry'}},1000)}if(on){n++;s.textContent=n}}<\/script></body>`};
