@@ -28,6 +28,7 @@ button,input,textarea,select{font:inherit}
 button{border:0;border-radius:24px;padding:11px 22px;font-weight:700;background:var(--ac);color:#000;cursor:pointer}
 button.pk{background:var(--pk);color:#fff}button.gh{background:transparent;color:var(--ac);border:1px solid var(--ac)}button.g{background:#fff;color:#222}
 button.sm{padding:6px 14px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
 input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #33335e;background:var(--card);color:var(--fg)}
 textarea{min-height:160px;font-family:monospace;font-size:12px}
 .box{max-width:380px;margin:50px auto;text-align:center}.mut{color:var(--mut);font-size:14px}.sep{margin:18px 0;color:var(--mut)}
@@ -37,6 +38,8 @@ textarea{min-height:160px;font-family:monospace;font-size:12px}
 .card span{font-size:12px;color:var(--mut)}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);padding:8px 12px;border-radius:10px;margin:6px 0}
 .err{color:#ff6b8b;font-size:14px;min-height:18px}
+.adwrap{margin:14px 0;text-align:center}.adlabel{font-size:11px;color:var(--mut);margin-bottom:4px;letter-spacing:.5px}
+footer{text-align:center;margin:22px 0 8px;font-size:13px}footer a{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -49,18 +52,43 @@ textarea{min-height:160px;font-family:monospace;font-size:12px}
 <script>
 const firebaseConfig={apiKey:"AIzaSyA0uzKRy6vhFWfuLiNtd_s4jtUeVSmgLRU",authDomain:"stgamers-14d42.firebaseapp.com",projectId:"stgamers-14d42",appId:"1:898353698393:web:5f74c3b96999cd60224348"};
 const ADMIN_EMAIL="tribhuvansahil11@gmail.com";
+// ====== INCOME (ADS) SETTINGS ======
+// Google AdSense publisher ID, jaise "ca-pub-1234567890123456". Khali chhodo = ads band.
+const ADSENSE_CLIENT="";
+// AdSense ad unit slot ID (sirf numbers). Auto ads chalu hain to khali chhodo.
+// Note: game ke andar ad dikhane ke liye slot ID zaroori hai.
+const ADSENSE_SLOT="";
+// ====== KAMAI SHARE ======
+// Game ke andar dikhne wali ad ki kamai: game owner ko 75%, site ko 25%.
+const OWNER_SHARE=0.75;
+const SITE_SHARE=0.25;
+// Approx rate: 1000 ad views par kitne rupaye (apne AdSense hisaab se badlo).
+const AD_RPM=20;
   window.addEventListener('message',e=>{const f=document.querySelector('#ov iframe');if(!f||e.source!==f.contentWindow)return;const d=e.data||{};if(d.st==='save')localStorage.setItem('stg_memory',String(d.level));if(d.st==='load')e.source.postMessage({st:'loaded',level:+localStorage.getItem('stg_memory')||1},'*')});
   window.addEventListener('message',e=>{const f=document.querySelector('#ov iframe');if(!f||e.source!==f.contentWindow)return;const d=e.data||{},k='stg_g_'+String(d.game||'').replace(/\W/g,'');if(d.st==='gsave')localStorage.setItem(k,String(d.level));if(d.st==='gload')e.source.postMessage({st:'gloaded',level:+localStorage.getItem(k)||1},'*')});
 
+if(ADSENSE_CLIENT){const s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADSENSE_CLIENT);s.crossOrigin='anonymous';document.head.appendChild(s)}
+function adUnit(){
+  if(!ADSENSE_CLIENT||!ADSENSE_SLOT)return '';
+  return `<div class="adwrap"><div class="adlabel">Ad</div><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADSENSE_CLIENT)}" data-ad-slot="${esc(ADSENSE_SLOT)}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
+}
+function fillAds(){
+  if(!ADSENSE_CLIENT||!ADSENSE_SLOT)return;
+  (window.adsbygoogle=window.adsbygoogle||[]).push({});
+}
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
-const BUILTIN={id:'b',title:'Tap Rush',desc:'Tap as fast as you can in 10 seconds!',by:'STGamers',code:`<body style="margin:0;background:#0b0b1a;color:#fff;font-family:sans-serif;text-align:center;padding-top:60px"><h2 id=t>Tap the circle!</h2><div id=s style="font-size:48px">0</div><div id=b style="width:130px;height:130px;border-radius:50%;background:#00f0ff;margin:30px auto;box-shadow:0 0 30px #00f0ff"></div><script>let n=0,on=0,tl=10;b.onclick=b.ontouchstart=e=>{e.preventDefault&&e.preventDefault();if(!on){on=1;n=0;tl=10;let i=setInterval(()=>{t.textContent='Time: '+(--tl);if(tl<=0){clearInterval(i);on=0;t.textContent='Done! Tap to retry'}},1000)}if(on){n++;s.textContent=n}}<\/script></body>`};
+const BUILTIN=[{id:'tap-rush',title:'Tap Rush',desc:'Tap as fast as you can in 10 seconds!',by:'STGamers',code:`<body style="margin:0;background:#0b0b1a;color:#fff;font-family:sans-serif;text-align:center;padding-top:60px"><h2 id=t>Tap the circle!</h2><div id=s style="font-size:48px">0</div><div id=b style="width:130px;height:130px;border-radius:50%;background:#00f0ff;margin:30px auto;box-shadow:0 0 30px #00f0ff"></div><script>let n=0,on=0,tl=10;b.onclick=b.ontouchstart=e=>{e.preventDefault&&e.preventDefault();if(!on){on=1;n=0;tl=10;let i=setInterval(()=>{t.textContent='Time: '+(--tl);if(tl<=0){clearInterval(i);on=0;t.textContent='Done! Tap to retry'}},1000)}if(on){n++;s.textContent=n}}<\/script></body>`},{id:'nashik-city',title:'Nashik City 3D',desc:'3D open city action game. Walk, drive, fight and escape the police.',by:'STGamers',url:'nashik-city.html'}];
 let user=null,games=[],creators=[],view='start',cur=null,msg='';
 const $=s=>document.querySelector(s),app=$('#app'),nav=$('#nav');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const email=()=>(user?.email||'').toLowerCase();
 const isAdmin=()=>email()===ADMIN_EMAIL.toLowerCase();
 const canUpload=()=>user&&(isAdmin()||creators.includes(email()));
+const money=v=>'₹'+(Math.round((v||0)*100)/100).toFixed(2);
+const ownerEarn=v=>money((v||0)/1000*AD_RPM*OWNER_SHARE);
+function bump(id,f){if(!id)return;try{db.collection('games').doc(id).update({[f]:firebase.firestore.FieldValue.increment(1)}).catch(()=>{})}catch(e){}}
 function go(v,g){view=v;cur=g??null;msg='';render()}
 
 // ---------- auto icon (game ke naam se) ----------
@@ -99,15 +127,16 @@ function startView(){
   <button class="pk" style="width:100%" onclick="guest()">Namaste! Continue as Guest 🙏</button></div>`;
 }
 function homeView(){
-  const all=[BUILTIN,...games];
-  app.innerHTML=`<h1 style="font-size:24px;margin:8px 0 14px">🎮 Free Games</h1>${user?'':'<p class="mut">Playing as Guest. Sign in to publish games.</p>'}<div class="grid">${all.map((g,i)=>`<div class="card" onclick="go('play',${i})">${icon(g)}<b>${esc(g.title)}</b><br><span>by ${esc(g.by)}</span></div>`).join('')}</div>`;
+  const all=[...BUILTIN,...games];
+  app.innerHTML=`<h1 style="font-size:24px;margin:8px 0 14px">🎮 Free Games</h1>${user?'':'<p class="mut">Playing as Guest. Sign in to publish games.</p>'}${adUnit()}<div class="grid">${all.map((g,i)=>`<div class="card" onclick="go('play',${i})">${icon(g)}<b>${esc(g.title)}</b><br><span>by ${esc(g.by)}</span></div>`).join('')}</div>${adUnit()}<footer><a href="privacy.html">Privacy Policy</a></footer>`;
+  fillAds();
 }
 
 // ---------- game chalana (full screen) ----------
 const SHIM='<script>(function(){try{localStorage.getItem("x")}catch(e){var m={};var s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s});Object.defineProperty(window,"sessionStorage",{value:s})}catch(e2){}}})()<\/script>';
 function shim(c){return /<head[^>]*>/i.test(c)?c.replace(/<head[^>]*>/i,m=>m+SHIM):SHIM+c}
 function playView(){
-  const g=[BUILTIN,...games][cur];if(!g)return go('home');
+  const g=[...BUILTIN,...games][cur];if(!g)return go('home');
   const old=document.getElementById('ov');
   if(old&&old.dataset.g===String(cur))return;
   if(old)old.remove();
@@ -118,7 +147,7 @@ function playView(){
   f.setAttribute('allow','fullscreen;autoplay;gyroscope;accelerometer;gamepad;microphone');
   if(g.url){
     let same=false;try{same=new URL(g.url).origin===location.origin}catch(e){}
-    f.setAttribute('sandbox',same?'allow-scripts allow-popups allow-pointer-lock':'allow-scripts allow-same-origin allow-popups allow-pointer-lock allow-forms allow-downloads');
+    f.setAttribute('sandbox',same?'allow-scripts allow-same-origin allow-popups allow-pointer-lock':'allow-scripts allow-same-origin allow-popups allow-pointer-lock allow-forms allow-downloads');
     f.src=g.url;
   }else{
     f.setAttribute('sandbox','allow-scripts allow-pointer-lock');
@@ -129,42 +158,71 @@ function playView(){
   x.onclick=()=>{o.remove();try{document.exitFullscreen()}catch(e){};go('home')};
   o.appendChild(f);o.appendChild(x);document.body.appendChild(o);
   try{document.documentElement.requestFullscreen()}catch(e){}
+  if(g.id&&g.uid){
+    bump(g.id,'plays');
+    if(ADSENSE_CLIENT&&ADSENSE_SLOT){
+      bump(g.id,'adViews');
+      const s=document.createElement('div');
+      s.style.cssText='position:absolute;inset:0;z-index:101;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center';
+      s.innerHTML=`<div class="adlabel">Advertisement</div>${adUnit()}<p class="mut">${esc(g.title)} load ho raha hai...</p><button id="sk" disabled>Game khelo · 3</button>`;
+      o.appendChild(s);fillAds();
+      let n=3;const b=s.querySelector('#sk');
+      const i=setInterval(()=>{if(--n<=0){clearInterval(i);b.disabled=false;b.textContent='▶ Game khelo'}else b.textContent='Game khelo · '+n},1000);
+      b.onclick=()=>{if(!b.disabled)s.remove()};
+    }
+  }
 }
 
 function profileView(){
   if(!user)return go('start');
-  let h=`<h2>👤 ${esc(user.displayName||'')}</h2><p class="mut">${esc(email())}</p>`;
+  let h=`<h2>👤 ${esc(user.displayName||'')}</h2><p class="mut">${esc(email())}</p>${adUnit()}`;
   if(canUpload()){
     h+=`<h3>➕ Add a game</h3><input id="gt" placeholder="Game title"><input id="gd" placeholder="Short description">
-    <select id="gm" onchange="modeSw()"><option value="code">Code paste karke (single HTML file)</option><option value="url">Game ka link (https://...)</option></select>
+    <select id="gm" onchange="modeSw()"><option value="code">Code paste karke (single HTML file)</option><option value="file">HTML file upload karo (.html)</option><option value="url">Game ka link (https://...)</option></select>
     <textarea id="gc" placeholder="Paste full game HTML code here (single file)"></textarea>
+    <input id="gf" type="file" accept=".html,.htm,text/html" style="display:none">
     <input id="gu" placeholder="https://yourgame.com/index.html" style="display:none">
     <p class="mut" style="margin:6px 0 0">Game icon image (optional, na do to naam se automatic icon banega):</p><input id="gi" type="file" accept="image/*">
     <div class="err" id="e">${esc(msg)}</div><button onclick="addGame()">Publish game</button><h3>My games</h3>`;
     const mine=games.filter(g=>g.uid===user.uid||isAdmin());
-    h+=mine.map(g=>`<div class="row"><span>${esc(g.title)} <span class="mut">(${esc(g.by)})</span></span><button class="pk sm" onclick="delGame('${esc(g.id)}')">Delete</button></div>`).join('')||'<p class="mut">No games yet.</p>';
+    h+=`<p class="mut" style="margin:6px 0">Aapke game me dikhne wali ad ki kamai ka ${OWNER_SHARE*100}% aapko aur ${SITE_SHARE*100}% site ko milta hai. Payment ke liye owner ko Gmail karo: tribhuvansahil11@gmail.com</p>`+
+    (mine.map(g=>`<div class="row"><span>${esc(g.title)} <span class="mut">(${esc(g.by)})</span><br><span class="mut">▶ ${g.plays||0} plays · 👁 ${g.adViews||0} ad views · Aapki kamai: <b>${ownerEarn(g.adViews)}</b></span></span><button class="pk sm" onclick="delGame('${esc(g.id)}')">Delete</button></div>`).join('')||'<p class="mut">No games yet.</p>');
   }else h+=`<p class="mut">Game upload ke liye owner se apna Gmail approve karwao.</p>`;
   if(isAdmin()){
+    const tv=games.reduce((a,g)=>a+(+g.adViews||0),0),trev=tv/1000*AD_RPM,om={};
+    games.forEach(g=>{const k=g.own||g.by||'?';om[k]=om[k]||{v:0,n:0};om[k].v+=+g.adViews||0;om[k].n++});
+    h+=`<h3>💰 Ad kamai (approx)</h3><p class="mut">Rate ${money(AD_RPM)} per 1000 ad views · Owner ${OWNER_SHARE*100}% / Site ${SITE_SHARE*100}%</p>
+    <div class="row"><span>Total ad views</span><b>${tv}</b></div>
+    <div class="row"><span>Total kamai</span><b>${money(trev)}</b></div>
+    <div class="row"><span>Aapka hissa (${SITE_SHARE*100}%)</span><b>${money(trev*SITE_SHARE)}</b></div>
+    <div class="row"><span>Owners ka hissa (${OWNER_SHARE*100}%)</span><b>${money(trev*OWNER_SHARE)}</b></div>`+
+    Object.entries(om).map(([k,v])=>`<div class="row"><span>${esc(k)} <span class="mut">(${v.n} games · ${v.v} ad views)</span></span><b>${money(v.v/1000*AD_RPM*OWNER_SHARE)}</b></div>`).join('');
     h+=`<h3>👑 Admin: creators approve karo</h3><input id="cn" placeholder="friend@gmail.com"><button onclick="addCreator()">Approve</button><div class="err" id="e2"></div>`+
     creators.map(c=>`<div class="row"><span>${esc(c)}</span><button class="pk sm" onclick="rmCreator('${esc(c)}')">Remove</button></div>`).join('');
   }
-  app.innerHTML=h;
+  app.innerHTML=h;fillAds();
 }
-function modeSw(){const u=$('#gm').value==='url';$('#gc').style.display=u?'none':'';$('#gu').style.display=u?'':'none'}
+function modeSw(){const m=$('#gm').value;$('#gc').style.display=m==='code'?'':'none';$('#gu').style.display=m==='url'?'':'none';$('#gf').style.display=m==='file'?'':'none'}
 function makeThumb(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=400;c.height=240;const x=c.getContext('2d');const s=Math.max(400/im.width,240/im.height);const w=im.width*s,h=im.height*s;x.drawImage(im,(400-w)/2,(240-h)/2,w,h);res(c.toDataURL('image/jpeg',.75))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
 async function addGame(){
   const t=$('#gt').value.trim(),d=$('#gd').value.trim(),m=$('#gm').value,E=$('#e');
   if(!t)return E.textContent='Game ka title likho.';
-  const doc={title:t,desc:d,by:user.displayName||email(),uid:user.uid,at:Date.now(),type:m};
+  const doc={title:t,desc:d,by:user.displayName||email(),own:email(),uid:user.uid,at:Date.now(),type:m};
   if(m==='url'){
     const u=$('#gu').value.trim();
     if(!/^https:\/\//i.test(u))return E.textContent='Link https:// se shuru hona chahiye.';
     doc.url=u;
   }else{
-    const c=$('#gc').value;
-    if(c.length<50)return E.textContent='Game ka code paste karo.';
+    let c='';
+    if(m==='file'){
+      const f=$('#gf').files[0];
+      if(!f)return E.textContent='HTML file choose karo.';
+      if(f.size>800000)return E.textContent='File bahut badi hai (max ~800KB). Bade game ka link wala option use karo.';
+      c=await f.text();
+    }else c=$('#gc').value;
+    if(c.length<50)return E.textContent=m==='file'?'Ye HTML game file nahi lag rahi.':'Game ka code paste karo.';
     if(c.length>800000)return E.textContent='Code bahut bada hai (max ~800KB). Bade game ka link wala option use karo.';
-    doc.code=c;
+    doc.type='code';doc.code=c;
   }
   try{
     const f=$('#gi').files[0];if(f)doc.thumb=await makeThumb(f);
