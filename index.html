@@ -56,6 +56,8 @@ footer{text-align:center;margin:var(--s3) 0 var(--s1);font-size:var(--t-sm)}foot
 .hero-copy h1{font-size:var(--t-3xl);line-height:1.06;margin:var(--s1) 0 var(--s2);letter-spacing:-.5px}
 .hero-copy h1 em{font-style:normal;color:var(--pk);text-shadow:0 0 18px rgba(255,46,147,.6)}
 .hero-copy p{margin:0;font-size:var(--t-md);max-width:420px}
+header button{white-space:nowrap}
+@media (max-width:400px){.logo{font-size:22px}header{padding:var(--s2) var(--s1)}header button.sm{padding:6px 10px;font-size:12px}}
 button:focus-visible,.card:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .show3d{position:relative;overflow:hidden;border-radius:24px;border:1px solid #26264a;margin:0 0 var(--s3);min-height:clamp(260px,52vw,340px);display:flex;align-items:center;background:radial-gradient(120% 120% at 85% 100%,#2a1240 0%,var(--bg) 62%)}
 #show3d-c{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -117,7 +119,7 @@ let auth,db,safeMode=false;try{safeMode=localStorage.getItem('stg_safe')==='1'}c
 const BUILTIN=[{id:'tap-rush',title:'Tap Rush',desc:'Tap as fast as you can in 10 seconds!',by:'STGamers',code:`<body style="margin:0;background:#0b0b1a;color:#fff;font-family:sans-serif;text-align:center;padding-top:60px"><h2 id=t>Tap the circle!</h2><div id=s style="font-size:48px">0</div><div id=b style="width:130px;height:130px;border-radius:50%;background:#00f0ff;margin:30px auto;box-shadow:0 0 30px #00f0ff"></div><script>let n=0,on=0,tl=10;b.onclick=b.ontouchstart=e=>{e.preventDefault&&e.preventDefault();if(!on){on=1;n=0;tl=10;let i=setInterval(()=>{t.textContent='Time: '+(--tl);if(tl<=0){clearInterval(i);on=0;t.textContent='Done! Tap to retry'}},1000)}if(on){n++;s.textContent=n}}<\/script></body>`},{id:'nashik-city',title:'Nashik City 3D',desc:'3D open city action game. Walk, drive, fight and escape the police.',by:'STGamers',url:'nashik-city.html'}];
 let user=null,games=[],creators=[],view='start',cur=null,msg='';
 function toggleSafe(){safeMode=!safeMode;try{localStorage.setItem('stg_safe',safeMode?'1':'0')}catch(e){}render()}
-function syncSafe(){document.body.classList.toggle('safe',safeMode);document.querySelectorAll('[data-safe]').forEach(b=>{b.textContent=safeMode?'🛡️ Safe: ON':'🛡️ Safe';b.setAttribute('aria-pressed',safeMode?'true':'false')})}
+function syncSafe(){document.body.classList.toggle('safe',safeMode);document.querySelectorAll('[data-safe]').forEach(b=>{b.textContent=safeMode?'🛡️ ON':'🛡️ Safe';b.setAttribute('aria-pressed',safeMode?'true':'false')})}
 const $=s=>document.querySelector(s),app=$('#app'),nav=$('#nav');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const email=()=>(user?.email||'').toLowerCase();
