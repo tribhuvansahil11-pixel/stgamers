@@ -52,25 +52,39 @@ footer{text-align:center;margin:var(--s3) 0 var(--s1);font-size:var(--t-sm)}foot
 .hero{position:relative;overflow:hidden;border-radius:24px;border:1px solid #26264a;margin:0 0 var(--s3);min-height:clamp(300px,62vw,380px);display:flex;align-items:center;background:radial-gradient(120% 120% at 15% 0%,#1c1c52 0%,var(--bg) 62%)}
 #hero3d{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero-copy{position:relative;z-index:1;padding:var(--s6) var(--s3);max-width:560px;pointer-events:none}
-.hero-copy .kicker{font-size:var(--t-xs);letter-spacing:2px;font-weight:700;color:var(--ac);text-shadow:0 0 12px var(--ac)}
+.kicker{font-size:var(--t-xs);letter-spacing:2px;font-weight:700;color:var(--ac);text-shadow:0 0 12px var(--ac)}
 .hero-copy h1{font-size:var(--t-3xl);line-height:1.06;margin:var(--s1) 0 var(--s2);letter-spacing:-.5px}
 .hero-copy h1 em{font-style:normal;color:var(--pk);text-shadow:0 0 18px rgba(255,46,147,.6)}
 .hero-copy p{margin:0;font-size:var(--t-md);max-width:420px}
 button:focus-visible,.card:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.show3d{position:relative;overflow:hidden;border-radius:24px;border:1px solid #26264a;margin:0 0 var(--s3);min-height:clamp(260px,52vw,340px);display:flex;align-items:center;background:radial-gradient(120% 120% at 85% 100%,#2a1240 0%,var(--bg) 62%)}
+#show3d-c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.show-h2{font-size:clamp(24px,5vw,34px);line-height:1.1;margin:var(--s1) 0 var(--s2);letter-spacing:-.4px}
+.show-h2 em{font-style:normal;color:var(--pk);text-shadow:0 0 18px rgba(255,46,147,.6)}
+.safety{background:var(--card);border:1px solid #26264a;border-radius:24px;padding:var(--s3);margin:var(--s3) 0 0}
+.safe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--s2);margin:var(--s2) 0}
+.safe-card{background:var(--bg);border:1px solid #26264a;border-radius:16px;padding:var(--s2)}
+.safe-card b{display:block;margin-bottom:6px}
+.safety a{color:var(--ac)}
+body.safe #hero3d,body.safe #show3d-c{display:none}
+body.safe .hero{background:radial-gradient(120% 120% at 15% 0%,#1c1c52 0%,var(--bg) 62%)}
 @media (max-width:520px){.hero-copy{padding:var(--s4) var(--s3)}.hero-copy p{font-size:var(--t-sm)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<header><div class="logo" onclick="go('home')">ST<b>GAMERS</b></div><div id="nav"></div></header>
+<header><div class="logo" onclick="go('home')">ST<b>GAMERS</b></div><div style="display:flex;align-items:center;gap:8px"><button data-safe class="gh sm" onclick="toggleSafe()" aria-pressed="false" title="Safe Mode: 3D aur animation band karo">🛡️ Safe</button><div id="nav"></div></div></header>
 <main id="app"><h1>STGamers</h1><p class="mut">Free online games. Play instantly in your browser on phone or PC.</p></main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyA0uzKRy6vhFWfuLiNtd_s4jtUeVSmgLRU",authDomain:"stgamers-14d42.firebaseapp.com",projectId:"stgamers-14d42",appId:"1:898353698393:web:5f74c3b96999cd60224348"};
 const ADMIN_EMAIL="tribhuvansahil11@gmail.com";
@@ -99,10 +113,11 @@ function fillAds(){
   (window.adsbygoogle=window.adsbygoogle||[]).push({});
 }
 
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();
+let auth,db,safeMode=false;try{safeMode=localStorage.getItem('stg_safe')==='1'}catch(e){}
 const BUILTIN=[{id:'tap-rush',title:'Tap Rush',desc:'Tap as fast as you can in 10 seconds!',by:'STGamers',code:`<body style="margin:0;background:#0b0b1a;color:#fff;font-family:sans-serif;text-align:center;padding-top:60px"><h2 id=t>Tap the circle!</h2><div id=s style="font-size:48px">0</div><div id=b style="width:130px;height:130px;border-radius:50%;background:#00f0ff;margin:30px auto;box-shadow:0 0 30px #00f0ff"></div><script>let n=0,on=0,tl=10;b.onclick=b.ontouchstart=e=>{e.preventDefault&&e.preventDefault();if(!on){on=1;n=0;tl=10;let i=setInterval(()=>{t.textContent='Time: '+(--tl);if(tl<=0){clearInterval(i);on=0;t.textContent='Done! Tap to retry'}},1000)}if(on){n++;s.textContent=n}}<\/script></body>`},{id:'nashik-city',title:'Nashik City 3D',desc:'3D open city action game. Walk, drive, fight and escape the police.',by:'STGamers',url:'nashik-city.html'}];
 let user=null,games=[],creators=[],view='start',cur=null,msg='';
+function toggleSafe(){safeMode=!safeMode;try{localStorage.setItem('stg_safe',safeMode?'1':'0')}catch(e){}render()}
+function syncSafe(){document.body.classList.toggle('safe',safeMode);document.querySelectorAll('[data-safe]').forEach(b=>{b.textContent=safeMode?'🛡️ Safe: ON':'🛡️ Safe';b.setAttribute('aria-pressed',safeMode?'true':'false')})}
 const $=s=>document.querySelector(s),app=$('#app'),nav=$('#nav');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const email=()=>(user?.email||'').toLowerCase();
@@ -124,9 +139,13 @@ function icon(g){
   return `<div class="ic" style="background:linear-gradient(135deg,hsl(${h},85%,48%),hsl(${(h+70)%360},85%,32%))">${e}</div>`;
 }
 
-auth.onAuthStateChanged(u=>{user=u;if(u&&view==='start')view='home';render()});
-db.collection('games').orderBy('at','desc').onSnapshot(s=>{games=s.docs.map(d=>({id:d.id,...d.data()}));if(view==='home'||view==='profile')render()});
-auth.onAuthStateChanged(u=>{if(u)db.collection('creators').onSnapshot(s=>{creators=s.docs.map(d=>d.id);if(view==='profile')render()},()=>{})});
+function startApp(){
+  firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
+  auth.onAuthStateChanged(u=>{user=u;if(u&&view==='start')view='home';render()});
+  db.collection('games').orderBy('at','desc').onSnapshot(s=>{games=s.docs.map(d=>({id:d.id,...d.data()}));if(view==='home'||view==='profile')render()});
+  auth.onAuthStateChanged(u=>{if(u)db.collection('creators').onSnapshot(s=>{creators=s.docs.map(d=>d.id);if(view==='profile')render()},()=>{})});
+  render();
+}
 
 async function googleLogin(){
   try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
@@ -136,12 +155,13 @@ const logout=async()=>{await auth.signOut();go('start')};
 const guest=()=>{go('home')};
 
 function render(){
-  killHero();killScroll();
+  killHero();killScroll();killShow();
   nav.innerHTML=user?`<span class="mut">${esc(user.displayName||email())} </span><button class="gh sm" onclick="go('profile')">Profile</button> <button class="gh sm" onclick="logout()">Logout</button>`:(view==='start'?'':`<button class="sm" onclick="go('start')">Sign in</button>`);
-  if(view==='start')return startView();
-  if(view==='play')return playView();
-  if(view==='profile')return profileView();
-  homeView();
+  if(view==='start')startView();
+  else if(view==='play')playView();
+  else if(view==='profile')profileView();
+  else homeView();
+  syncSafe();
 }
 function startView(){
   app.innerHTML=`<div class="box"><div class="logo" style="font-size:40px">ST<b>GAMERS</b></div><p class="mut">Play free games. Sign in to create your own.</p>
@@ -151,18 +171,29 @@ function startView(){
 }
 function homeView(){
   const all=[...BUILTIN,...games];
-  app.innerHTML=`<section class="hero" id="hero"><canvas id="hero3d"></canvas><div class="hero-copy"><div class="kicker">PLAY · CREATE · EARN</div><h1>Next-gen <em>games</em>, right in your browser.</h1><p class="mut">Play free games instantly on phone or PC.${user?'':' Sign in to publish your own game and earn from ads.'}</p></div></section><h2 style="font-size:var(--t-xl);margin:var(--s1) 0 var(--s2)">🎮 Free Games</h2>${adUnit()}<div class="grid">${all.map((g,i)=>`<div class="card" onclick="go('play',${i})">${icon(g)}<b>${esc(g.title)}</b><br><span>by ${esc(g.by)}</span></div>`).join('')}</div>${adUnit()}<footer><a href="privacy.html">Privacy Policy</a></footer>`;
-  fillAds();initHero();initScroll();initMicro();
+  app.innerHTML=`<section class="hero" id="hero"><canvas id="hero3d"></canvas><div class="hero-copy"><div class="kicker">PLAY · CREATE · EARN</div><h1>Next-gen <em>games</em>, right in your browser.</h1><p class="mut">Play free games instantly on phone or PC.${user?'':' Sign in to publish your own game and earn from ads.'}</p></div></section>
+  <section class="show3d" id="show3d"><canvas id="show3d-c"></canvas><div class="hero-copy"><div class="kicker">3D · LIGHT · FAST</div><h2 class="show-h2">Zero download. <em>Instant</em> play.</h2><p class="mut">Every game runs inside a safe sandbox. No install and no signup needed.</p></div></section>
+  <h2 style="font-size:var(--t-xl);margin:var(--s1) 0 var(--s2)">🎮 Free Games</h2>${adUnit()}<div class="grid">${all.map((g,i)=>`<div class="card" onclick="go('play',${i})">${icon(g)}<b>${esc(g.title)}</b><br><span>by ${esc(g.by)}</span></div>`).join('')}</div>${adUnit()}
+  <section class="safety" id="safety"><div class="kicker">SURAKSHA</div><h2 class="show-h2">🛡️ Aapki safety</h2><div class="safe-grid">
+  <div class="safe-card"><b>🔒 Sandboxed games</b><span class="mut">Har game alag sandbox me chalta hai. Wo aapke account ya data ko nahi chhu sakta.</span></div>
+  <div class="safe-card"><b>⬇️ No download</b><span class="mut">Kuch install nahi karna. Sirf browser me kholo aur khelo.</span></div>
+  <div class="safe-card"><b>🧒 Family safe</b><span class="mut">Safe Mode heavy 3D aur animation band kar deta hai. Slow phone aur bachchon ke liye best.</span></div>
+  <div class="safe-card"><b>🛡️ Safe Mode</b><span class="mut">Ek tap me 3D band karo. Aapki choice is device me save rehti hai.</span></div></div>
+  <button class="gh" data-safe onclick="toggleSafe()" aria-pressed="false">🛡️ Safe</button>
+  <p class="mut" style="margin-top:var(--s2)">Data aur ads ke bare me jano: <a href="privacy.html">Privacy Policy</a></p></section>
+  <footer><a href="privacy.html">Privacy Policy</a></footer>`;
+  fillAds();initHero();initShow();initScroll();initMicro();
 }
 
 // ---------- 3D HERO + SCROLLTRIGGER + MICRO INTERACTIONS ----------
-let hero3d=null;
+let hero3d=null,show3d=null;
 function killHero(){if(!hero3d)return;try{hero3d.cleanup()}catch(e){};hero3d=null}
+function killShow(){if(!show3d)return;try{show3d.cleanup()}catch(e){};show3d=null}
 function killScroll(){if(window.ScrollTrigger)ScrollTrigger.getAll().forEach(t=>t.kill())}
 function initHero(){
   killHero();
   const cv=document.getElementById('hero3d'),hero=document.getElementById('hero');
-  if(!cv||!hero||!window.THREE)return;
+  if(!cv||!hero||!window.THREE||safeMode)return;
   const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   let rw=hero.clientWidth||1,rh=hero.clientHeight||1;
   const rend=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
@@ -197,12 +228,46 @@ function initHero(){
   draw();
   hero3d={cleanup(){alive=false;cancelAnimationFrame(raf);io.disconnect();if(ro)ro.disconnect();hero.removeEventListener('pointermove',onMove);pg.dispose();geo.dispose();wire.geometry.dispose();wire.material.dispose();knot.geometry.dispose();knot.material.dispose();stars.material.dispose();rend.dispose()}};
 }
+function initShow(){
+  killShow();
+  const cv=document.getElementById('show3d-c'),sec=document.getElementById('show3d');
+  if(!cv||!sec||!window.THREE||safeMode)return;
+  const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let rw=sec.clientWidth||1,rh=sec.clientHeight||1;
+  const rend=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  rend.setPixelRatio(Math.min(window.devicePixelRatio||1,2));rend.setSize(rw,rh,false);
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(45,rw/rh,.1,100);cam.position.z=7;
+  const planet=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6,2),new THREE.MeshBasicMaterial({color:0x00f0ff,wireframe:true,transparent:true,opacity:.35}));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.4,.02,10,100),new THREE.MeshBasicMaterial({color:0xff2e93,transparent:true,opacity:.7}));ring.rotation.x=1.15;
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(2.9,.015,10,100),new THREE.MeshBasicMaterial({color:0x00f0ff,transparent:true,opacity:.45}));ring2.rotation.x=1.05;ring2.rotation.y=.4;
+  const N=140,pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){const a=(i/N)*Math.PI*2,r=2.4+Math.random()*.6;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=(Math.random()-.5)*.5;pos[i*3+2]=Math.sin(a)*r}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const dots=new THREE.Points(pg,new THREE.PointsMaterial({color:0xff2e93,size:.09,transparent:true,opacity:.9}));
+  const grp=new THREE.Group();grp.add(planet,ring,ring2,dots);grp.rotation.z=.25;scene.add(grp);
+  let mx=0,visible=true,alive=true,raf=0,t=0;
+  const onMove=e=>{const r=sec.getBoundingClientRect();mx=((e.clientX-r.left)/r.width-.5)*2};
+  sec.addEventListener('pointermove',onMove);
+  const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting},{threshold:0});io.observe(sec);
+  const ro=('ResizeObserver'in window)?new ResizeObserver(()=>{rw=sec.clientWidth||1;rh=sec.clientHeight||1;rend.setSize(rw,rh,false);cam.aspect=rw/rh;cam.updateProjectionMatrix()}):null;if(ro)ro.observe(sec);
+  const draw=()=>{
+    if(!alive)return;raf=requestAnimationFrame(draw);
+    if(!visible||document.hidden)return;
+    t+=reduce?0:.005;
+    planet.rotation.y=t*1.4+mx*.3;dots.rotation.y=-t*1.8;ring.rotation.z=t*.6;ring2.rotation.z=-t*.4;
+    cam.position.x=mx*.8;cam.lookAt(0,0,0);
+    rend.render(scene,cam);
+  };
+  draw();
+  show3d={cleanup(){alive=false;cancelAnimationFrame(raf);io.disconnect();if(ro)ro.disconnect();sec.removeEventListener('pointermove',onMove);planet.geometry.dispose();planet.material.dispose();ring.geometry.dispose();ring.material.dispose();ring2.geometry.dispose();ring2.material.dispose();pg.dispose();dots.material.dispose();rend.dispose()}};
+}
 function initScroll(){
-  if(!window.gsap||!window.ScrollTrigger)return;
+  if(!window.gsap||!window.ScrollTrigger||safeMode)return;
   gsap.registerPlugin(ScrollTrigger);
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   gsap.to('.hero-copy',{y:-48,opacity:.15,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
-  gsap.utils.toArray('.card').forEach((el,i)=>{
+  gsap.utils.toArray('.card,.safe-card').forEach((el,i)=>{
     gsap.from(el,{y:32,opacity:0,duration:.5,delay:(i%4)*.05,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 92%',once:true}});
   });
   ScrollTrigger.refresh();
@@ -314,7 +379,7 @@ async function addGame(){
 async function delGame(id){try{await db.collection('games').doc(id).delete()}catch(e){alert(e.code)}}
 async function addCreator(){const u=$('#cn').value.trim().toLowerCase();if(!u)return;try{await db.collection('creators').doc(u).set({ok:true})}catch(e){$('#e2').textContent=e.code}}
 async function rmCreator(u){try{await db.collection('creators').doc(u).delete()}catch(e){}}
-render();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startApp);else startApp();
 </script>
 </body>
 </html>
